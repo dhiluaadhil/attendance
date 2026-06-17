@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configure Periods</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        .setup-container {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-group label {
+            font-weight: 600;
+        }
+        .form-group input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+        }
+        .period-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        .period-row input {
+            flex: 1;
+        }
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="setup-container">
+        <div class="header-actions">
+            <h1>Configure Periods</h1>
+            <a href="/" class="btn btn-secondary" style="text-decoration: none; padding: 10px 15px;">Back to Dashboard</a>
+        </div>
+        
+        <div class="glass-panel">
+            <div class="form-group">
+                <label for="num-periods">Number of Periods</label>
+                <input type="number" id="num-periods" min="1" max="20" placeholder="e.g. 5">
+            </div>
+            
+            <div id="periods-container">
+                <!-- Period rows will be generated here -->
+            </div>
+            
+            <button id="save-periods-btn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Save Configuration</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const numPeriodsInput = document.getElementById('num-periods');
+            const container = document.getElementById('periods-container');
+            const saveBtn = document.getElementById('save-periods-btn');
+            
+            // Load existing periods
+            fetch('/api/get_periods')
+                .then(res => res.json())
+                .then(data => {
+                    if(data && data.length > 0) {
+                        numPeriodsInput.value = data.length;
+                        generateRows(data.length, data);
+                    }
+                });
+                
+            numPeriodsInput.addEventListener('input', (e) => {
+                const num = parseInt(e.target.value) || 0;
+                if(num > 0 && num <= 20) {
+                    generateRows(num, []);
+                } else {
+                    container.innerHTML = '';
+                }
+            });
+            
+            function generateRows(count, existingData) {
+                container.innerHTML = '';
+                for(let i = 0; i < count; i++) {
+                    const row = document.createElement('div');
+                    row.className = 'period-row';
+                    
+                    const pName = existingData[i] ? existingData[i].name : `Period ${i+1}`;
+                    const pStart = existingData[i] ? existingData[i].start : '';
+                    const pEnd = existingData[i] ? existingData[i].end : '';
+                    
+                    row.innerHTML = `
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.8rem; opacity: 0.7;">Name</label>
+                            <input type="text" class="p-name" value="${pName}">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.8rem; opacity: 0.7;">Start Time</label>
+                            <input type="time" class="p-start" value="${pStart}">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size: 0.8rem; opacity: 0.7;">End Time</label>
+                            <input type="time" class="p-end" value="${pEnd}">
+                        </div>
+                    `;
+                    container.appendChild(row);
+                }
+            }
+            
+            saveBtn.addEventListener('click', () => {
+                const rows = document.querySelectorAll('.period-row');
+                const periods = [];
+                let valid = true;
+                
+                rows.forEach(row => {
+                    const name = row.querySelector('.p-name').value;
+                    const start = row.querySelector('.p-start').value;
+                    const end = row.querySelector('.p-end').value;
+                    
+                    if(!name || !start || !end) {
+                        valid = false;
+                    }
+                    
+                    periods.push({ name, start, end });
+                });
+                
+                if(!valid) {
+                    alert('Please fill out all start and end times.');
+                    return;
+                }
+                
+                fetch('/api/save_periods', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(periods)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.success) {
+                        alert('Periods saved successfully!');
+                        window.location.href = '/';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

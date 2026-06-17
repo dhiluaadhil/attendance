@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+attendance.csv
+attendance_old.csv
+periods.json
+dataset/

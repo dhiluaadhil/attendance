@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <h1>Smart Attendance System</h1>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <a href="/setup" class="btn btn-secondary" style="text-decoration: none; padding: 8px 12px; font-size: 0.9rem;">Configure Periods</a>
+                <div class="status-indicator">
+                    <span class="dot"></span> Live Feed
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="video-container glass-panel">
+                <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Video Stream">
+            </div>
+
+            <div class="logs-container glass-panel">
+                <h2>Live Attendance Log</h2>
+                <div class="table-wrapper">
+                    <table id="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Period</th>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Logs will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for New Face Detection -->
+    <div id="new-face-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <h2>Unknown Face Detected</h2>
+            <p>Please enter the name of the new person to save their face data.</p>
+            <input type="text" id="new-person-name" placeholder="Enter Name..." autocomplete="off">
+            <div class="modal-actions">
+                <button id="discard-btn" class="btn btn-secondary">Discard</button>
+                <button id="save-btn" class="btn btn-primary">Save Face</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
